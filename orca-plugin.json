@@ -4,6 +4,12 @@
   "name": "Ponytail Board",
   "version": "0.1.0",
   "description": "Local Ponytail Band dashboard in Orca's sidebar: 30-day summary, cost, tokens, agent time, test outcomes, and project breakdown.",
+  "author": {
+    "name": "shoh13",
+    "url": "https://github.com/shoh13"
+  },
+  "repository": "https://github.com/shoh13/orca-plugin-ponytail-board",
+  "license": "MIT",
   "engines": {
     "orca": ">=1.4.248"
   },

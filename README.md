@@ -2,6 +2,18 @@
 
 An Orca right-sidebar panel plugin that reads Ponytail's local Band CSV ledger (`~/.config/ponytail/band/`) and displays a 30-day (or 7d / 90d / All time) summary alongside Orca's Chat UI.
 
+## Install
+
+```sh
+orca plugin install https://github.com/shoh13/orca-plugin-ponytail-board
+```
+
+Because this plugin uses a `trusted-worker` Node process to read local CSV files from `~/.config/ponytail/band/` (and `settings:own` for the optional `bandDir` setting), the first install prints the permissions and an approval command (`--approve <fingerprint>`). Review the grants and re-run with `--approve <fingerprint>`, then open the panel:
+
+```sh
+orca plugin open shoh13.ponytail-board --panel board
+```
+
 ## Why a sidebar panel (`worker-panel`)?
 
 - **UI slot:** Orca's Plugin API (Manifest v2 / Host API 1.10) does not provide a direct Chat UI injection slot (`sidebarCards` is also reserved and unimplemented). A right-sidebar panel (`contributes.panels` with `"ui": "components"`) is the official surface that stays visible beside Chat UI and terminals while inheriting Orca's native light/dark theme.
@@ -21,8 +33,13 @@ An Orca right-sidebar panel plugin that reads Ponytail's local Band CSV ledger (
 ## Development & Verification
 
 ```sh
+tsc -p . --noEmit
 orca plugin validate . --json
 orca plugin test . --json
 orca plugin check . --json
 orca plugin inspect . --json
 ```
+
+## License
+
+MIT
