@@ -40,10 +40,6 @@ orca plugin check . --json
 orca plugin inspect . --json
 ```
 
-## Automations
-
-Sanitized copies of recurring Orca automation prompts are archived in [`automations/`](./automations/README.md) as plain Markdown for reference.
-
 ## License
 
 MIT
