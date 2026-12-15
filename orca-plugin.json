@@ -1,0 +1,39 @@
+{
+  "manifestVersion": 2,
+  "id": "ponytail-board",
+  "name": "Ponytail Board",
+  "version": "0.1.0",
+  "description": "Local Ponytail Band dashboard in Orca's sidebar: 30-day summary, cost, tokens, agent time, test outcomes, and project breakdown.",
+  "engines": {
+    "orca": ">=1.4.248"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "board",
+        "title": "Ponytail Board",
+        "icon": "bar-chart-3",
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ],
+    "settings": [
+      {
+        "key": "bandDir",
+        "title": "Ponytail band directory",
+        "description": "Optional path to the Ponytail band CSV directory. Leave blank to use $XDG_CONFIG_HOME/ponytail/band (~/.config/ponytail/band).",
+        "type": "string",
+        "default": "",
+        "placeholder": "~/.config/ponytail/band"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "settings:own"
+    }
+  ]
+}
