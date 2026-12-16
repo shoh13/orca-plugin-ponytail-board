@@ -1,4 +1,14 @@
-export type PeriodDays = 7 | 30 | 90 | 0
+export const PERIOD_DAYS = [7, 30, 90, 0] as const
+
+export type PeriodDays = (typeof PERIOD_DAYS)[number]
+
+export const DEFAULT_PERIOD_DAYS: PeriodDays = 30
+
+export function isPeriodDays(value: unknown): value is PeriodDays {
+  return typeof value === 'number' && (PERIOD_DAYS as readonly number[]).includes(value)
+}
+
+export type TestStatus = 'passed' | 'failed' | 'stale' | 'not_run'
 
 export type TestSummary = {
   passed: number
@@ -47,7 +57,7 @@ export type SessionRow = {
   tokensOutput: number
   reusePct: number | null
   tests: string
-  testStatus: 'passed' | 'failed' | 'stale' | 'not_run'
+  testStatus: TestStatus
   level: string
   model: string
 }

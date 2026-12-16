@@ -116,3 +116,22 @@ test('emits board.updated when a CSV ledger changes on disk', async () => {
     await worker.deactivate()
   }
 })
+
+test('returns error status when bandDir points to a non-directory path and defaults invalid periods to 30d', async () => {
+  const dir = makeTempDir()
+  const filePath = path.join(dir, 'not-a-directory')
+  fs.writeFileSync(filePath, 'plain file', 'utf8')
+
+  const host = mockHost({ settings: { bandDir: filePath } })
+  const worker = await mountWorker(main, { host })
+
+  try {
+    const snapshot = await worker.request('board.load', { periodDays: 999 as never })
+    assert.equal(snapshot.status, 'error')
+    assert.equal(snapshot.periodDays, 30)
+    assert.ok(snapshot.error && snapshot.error.length > 0)
+    assert.deepEqual(worker.refusals, [])
+  } finally {
+    await worker.deactivate()
+  }
+})

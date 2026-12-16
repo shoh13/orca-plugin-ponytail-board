@@ -1,9 +1,9 @@
 {
   "manifestVersion": 2,
   "id": "ponytail-board",
-  "name": "Ponytail Board",
+  "name": "Ponytail ボード",
   "version": "0.1.0",
-  "description": "Local Ponytail Band dashboard in Orca's sidebar: 30-day summary, cost, tokens, agent time, test outcomes, and project breakdown.",
+  "description": "ローカルの Ponytail Band 台帳を集計し、期間ごとのセッション数・コスト・トークン・テスト結果・プロジェクト別内訳をサイドバーに表示します。",
   "author": {
     "name": "shoh13",
     "url": "https://github.com/shoh13"
@@ -20,7 +20,7 @@
     "panels": [
       {
         "id": "board",
-        "title": "Ponytail Board",
+        "title": "Ponytail ボード",
         "icon": "bar-chart-3",
         "entry": "src/panel.tsx",
         "ui": "components"
@@ -29,8 +29,8 @@
     "settings": [
       {
         "key": "bandDir",
-        "title": "Ponytail band directory",
-        "description": "Optional path to the Ponytail band CSV directory. Leave blank to use $XDG_CONFIG_HOME/ponytail/band (~/.config/ponytail/band).",
+        "title": "台帳ディレクトリ",
+        "description": "Ponytail Band の CSV 台帳があるディレクトリを指定します。空欄にすると $XDG_CONFIG_HOME/ponytail/band（既定は ~/.config/ponytail/band）が読み取られます。",
         "type": "string",
         "default": "",
         "placeholder": "~/.config/ponytail/band"

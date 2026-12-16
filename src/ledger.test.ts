@@ -21,15 +21,17 @@ test('parses RFC 4180 CSV with quoted commas, doubled quotes, and newlines', () 
   assert.equal(parsed[0].reusePct, 75)
 })
 
-test('handles empty cost_usd (unknown pricing) and invalid rows gracefully', () => {
+test('handles empty cost_usd (unknown pricing), blank labels, and invalid rows gracefully', () => {
   const csv = [
     HEADER,
-    '22222222-2222-2222-2222-222222222222-100,2026-12-15 11:00,beta,No price row,,2,5.0,10000,500,,0,0,0,stale,full,custom-model,',
+    '22222222-2222-2222-2222-222222222222-100,2026-12-15 11:00,,,,2,5.0,10000,500,,0,0,0,stale,full,custom-model,',
     'bad-date-row,not-a-date,beta,Ignored,1.0,1,1.0,100,10,,0,0,0,not run,full,claude-opus-5-5,'
   ].join('\n')
 
   const parsed = parseLedgerCsv(csv)
   assert.equal(parsed.length, 1)
+  assert.equal(parsed[0].project, '不明')
+  assert.equal(parsed[0].name, '無題のセッション')
   assert.equal(parsed[0].costUsd, null)
   assert.equal(parsed[0].testStatus, 'stale')
 })

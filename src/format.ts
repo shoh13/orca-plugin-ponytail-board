@@ -1,7 +1,7 @@
-import type { PeriodDays } from './protocol'
+import type { PeriodDays, TestStatus } from './protocol'
 
 export function formatCost(costUsd: number | null): string {
-  if (costUsd === null) return 'Unknown'
+  if (costUsd === null) return '不明'
   return `$${costUsd.toLocaleString('en-US', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
@@ -16,23 +16,42 @@ export function formatTokens(tokens: number): string {
 }
 
 export function formatDuration(agentMinutes: number): string {
-  if (!Number.isFinite(agentMinutes) || agentMinutes <= 0) return '0s'
+  if (!Number.isFinite(agentMinutes) || agentMinutes <= 0) return '0秒'
   const seconds = Math.round(agentMinutes * 60)
-  if (seconds < 60) return `${seconds}s`
+  if (seconds < 60) return `${seconds}秒`
   if (seconds < 3600) {
     const mins = Math.floor(seconds / 60)
     const secs = seconds % 60
-    return secs > 0 ? `${mins}m ${secs}s` : `${mins}m`
+    return secs > 0 ? `${mins}分${secs}秒` : `${mins}分`
   }
   const totalMinutes = Math.round(seconds / 60)
   const hours = Math.floor(totalMinutes / 60)
   const mins = totalMinutes % 60
-  return mins > 0 ? `${hours}h ${mins}m` : `${hours}h`
+  return mins > 0 ? `${hours}時間${mins}分` : `${hours}時間`
 }
 
 export function formatPeriodLabel(periodDays: PeriodDays): string {
-  if (periodDays === 0) return 'All time'
-  return `Last ${periodDays}d`
+  if (periodDays === 0) return '全期間'
+  return `直近${periodDays}日`
+}
+
+export function formatTestResult(tests: string, status: TestStatus): string {
+  const normalized = tests.trim().toLowerCase()
+  const countMatch = /^(\d+)\s+(passed|failed)\b/.exec(normalized)
+  if (countMatch) {
+    const count = countMatch[1]
+    return countMatch[2] === 'passed' ? `合格 ${count}件` : `失敗 ${count}件`
+  }
+  switch (status) {
+    case 'passed':
+      return '合格'
+    case 'failed':
+      return '失敗'
+    case 'stale':
+      return '古い結果'
+    case 'not_run':
+      return '未実行'
+  }
 }
 
 export function formatModelName(model: string): string {

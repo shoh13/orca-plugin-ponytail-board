@@ -92,6 +92,20 @@ function makeSnapshot(overrides: Partial<BoardSnapshot> = {}): BoardSnapshot {
   }
 }
 
+function emptyBaseSummary(): BoardSnapshot['summary'] {
+  return {
+    sessions: 0,
+    turns: 0,
+    costUsd: 0,
+    pricedSessions: 0,
+    tokensTotal: 0,
+    tokensOutput: 0,
+    agentMinutes: 0,
+    tests: { passed: 0, failed: 0, stale: 0, notRun: 0, total: 0 },
+    reuseAvgPct: null
+  }
+}
+
 let view: TestPanel | undefined
 
 afterEach(async () => {
@@ -101,7 +115,7 @@ afterEach(async () => {
   }
 })
 
-test('shows empty state with /ponytail band import guidance when directory is missing', async () => {
+test('shows actionable Japanese empty state when directory is missing', async () => {
   const host = mockHost({
     requests: {
       'board.load': () =>
@@ -109,17 +123,7 @@ test('shows empty state with /ponytail band import guidance when directory is mi
           status: 'missing_dir',
           csvFiles: 0,
           totalSessionsAllTime: 0,
-          summary: {
-            sessions: 0,
-            turns: 0,
-            costUsd: 0,
-            pricedSessions: 0,
-            tokensTotal: 0,
-            tokensOutput: 0,
-            agentMinutes: 0,
-            tests: { passed: 0, failed: 0, stale: 0, notRun: 0, total: 0 },
-            reuseAvgPct: null
-          },
+          summary: emptyBaseSummary(),
           projects: [],
           recentSessions: [],
           watching: false
@@ -130,14 +134,145 @@ test('shows empty state with /ponytail band import guidance when directory is mi
   view = await mount(panel, { host })
   const empty = view.find({ type: 'EmptyState' })
   assert.ok(empty)
-  assert.equal(empty.props.title, 'No Ponytail ledger found')
-  assert.ok(view.find({ text: '/ponytail band import' }))
+  assert.equal(empty.props.title, 'Ponytail 台帳が見つかりません')
+  const description = String(empty.props.description)
+  assert.ok(description.includes('/ponytail band import'))
+  assert.ok(description.includes('bandDir'))
+  assert.ok(view.find({ text: '/Users/demo/.config/ponytail/band' }))
   assert.deepEqual(view.errors, [])
   assert.deepEqual(view.warnings, [])
   assert.deepEqual(view.refusals, [])
 })
 
-test('renders 30-day KPIs, tests, project breakdown, reload, period switch, and live updates', async () => {
+test('shows actionable Japanese empty state when CSV ledger has no sessions yet', async () => {
+  const host = mockHost({
+    requests: {
+      'board.load': () =>
+        makeSnapshot({
+          status: 'empty',
+          csvFiles: 1,
+          totalSessionsAllTime: 0,
+          summary: emptyBaseSummary(),
+          projects: [],
+          recentSessions: [],
+          watching: true
+        })
+    }
+  })
+
+  view = await mount(panel, { host })
+  const empty = view.find({ type: 'EmptyState' })
+  assert.ok(empty)
+  assert.equal(empty.props.title, 'Ponytail 台帳が見つかりません')
+  const description = String(empty.props.description)
+  assert.ok(description.includes('記録されていない'))
+  assert.ok(description.includes('/ponytail band import'))
+  assert.ok(description.includes('bandDir'))
+  assert.deepEqual(view.errors, [])
+  assert.deepEqual(view.warnings, [])
+  assert.deepEqual(view.refusals, [])
+})
+
+test('shows actionable directory read error and retries on demand', async () => {
+  let attempts = 0
+  const host = mockHost({
+    requests: {
+      'board.load': () => {
+        attempts++
+        if (attempts === 1) {
+          return makeSnapshot({
+            status: 'error',
+            csvFiles: 0,
+            totalSessionsAllTime: 0,
+            summary: emptyBaseSummary(),
+            projects: [],
+            recentSessions: [],
+            watching: false,
+            error: 'EACCES: permission denied'
+          })
+        }
+        return makeSnapshot()
+      }
+    }
+  })
+
+  view = await mount(panel, { host })
+  const callout = view.find({ type: 'Callout' })
+  assert.ok(callout)
+  assert.equal(callout.props.title, '台帳ディレクトリを読み取れませんでした')
+  assert.ok(view.find({ text: /bandDir/ }))
+  assert.ok(view.find({ text: 'EACCES: permission denied' }))
+
+  await view.press({ text: '再試行' })
+  assert.equal(attempts, 2)
+  assert.ok(view.find({ text: '$5.53' }))
+  assert.deepEqual(view.errors, [])
+  assert.deepEqual(view.warnings, [])
+  assert.deepEqual(view.refusals, [])
+})
+
+test('shows actionable request error when worker call rejects and recovers on retry', async () => {
+  let attempts = 0
+  const host = mockHost({
+    requests: {
+      'board.load': () => {
+        attempts++
+        if (attempts === 1) {
+          throw new Error('worker timed out')
+        }
+        return makeSnapshot()
+      }
+    }
+  })
+
+  view = await mount(panel, { host })
+  const callout = view.find({ type: 'Callout' })
+  assert.ok(callout)
+  assert.equal(callout.props.title, '台帳を読み取れませんでした')
+  assert.ok(view.find({ text: /ワーカーから応答がありませんでした/ }))
+  assert.ok(view.find({ text: 'worker timed out' }))
+
+  await view.press({ text: '再試行' })
+  assert.equal(attempts, 2)
+  assert.ok(view.find({ text: '$5.53' }))
+  assert.deepEqual(view.errors, [])
+  assert.deepEqual(view.warnings, [])
+  assert.deepEqual(view.refusals, [])
+})
+
+test('switches to all time from empty period state', async () => {
+  const requestedPeriods: PeriodDays[] = []
+  const host = mockHost({
+    requests: {
+      'board.load': (input) => {
+        const period = (input?.periodDays ?? 30) as PeriodDays
+        requestedPeriods.push(period)
+        if (period === 0) return makeSnapshot({ periodDays: 0 })
+        return makeSnapshot({
+          periodDays: period,
+          summary: emptyBaseSummary(),
+          projects: [],
+          recentSessions: []
+        })
+      }
+    }
+  })
+
+  view = await mount(panel, { host })
+  const empty = view.find({ type: 'EmptyState' })
+  assert.ok(empty)
+  assert.equal(empty.props.title, '直近30日のセッションはありません')
+  assert.equal(empty.props.description, '全期間には3件のセッションがあります。')
+
+  await view.press({ text: '全期間を表示' })
+  assert.deepEqual(requestedPeriods, [30, 0])
+  assert.ok(view.find({ text: '$5.53' }))
+  assert.deepEqual(view.errors, [])
+  assert.deepEqual(view.warnings, [])
+  assert.deepEqual(view.refusals, [])
+})
+
+test('renders Japanese 30-day KPIs, tests, project breakdown, reload, period switch, and live updates', async () => {
   const requestedPeriods: PeriodDays[] = []
   let cost = 5.53
 
@@ -159,26 +294,24 @@ test('renders 30-day KPIs, tests, project breakdown, reload, period switch, and 
 
   view = await mount(panel, { host })
   assert.deepEqual(requestedPeriods, [30])
+  assert.ok(view.find({ text: 'Ponytail ボード' }))
   assert.ok(view.find({ text: '$5.53' }))
   assert.ok(view.find({ text: '6.2M' }))
-  assert.ok(view.find({ text: '2 passed' }))
-  assert.deepEqual(view.rowsOf({ label: 'Project breakdown' }), ['dotfiles', 'orca-board'])
+  assert.ok(view.find({ text: '1時間39分' }))
+  assert.ok(view.find({ text: '合格 2件' }))
+  assert.deepEqual(view.rowsOf({ label: 'プロジェクト別内訳' }), ['dotfiles', 'orca-board'])
 
-  // Activating a project row filters the Sessions tab.
-  await view.activateRow({ label: 'Project breakdown' }, 'orca-board')
-  assert.equal(view.valueOf({ label: 'Breakdown' }), 'sessions')
-  assert.deepEqual(view.rowsOf({ label: 'Recent sessions' }), ['s2'])
+  await view.activateRow({ label: 'プロジェクト別内訳' }, 'orca-board')
+  assert.equal(view.valueOf({ label: '内訳' }), 'sessions')
+  assert.deepEqual(view.rowsOf({ label: '最近のセッション' }), ['s2'])
 
-  // Period change requests the worker with the new window.
-  await view.select({ label: 'Period' }, '7')
+  await view.select({ label: '集計期間' }, '7')
   assert.deepEqual(requestedPeriods, [30, 7])
 
-  // Manual reload button fetches fresh data.
   cost = 8.99
-  await view.press({ label: 'Reload ledger' })
+  await view.press({ label: '台帳を再読み込み' })
   assert.ok(view.find({ text: '$8.99' }))
 
-  // Worker push event triggers an automatic refresh.
   cost = 12.34
   await view.post('board.updated', { changedAt: FIXED_NOW + 1000, reason: 'dotfiles.csv' })
   assert.ok(view.find({ text: '$12.34' }))
