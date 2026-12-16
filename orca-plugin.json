@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "ponytail-board",
   "name": "Ponytail ボード",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "ローカルの Ponytail Band 台帳を集計し、期間ごとのセッション数・コスト・トークン・テスト結果・プロジェクト別内訳をサイドバーに表示します。",
   "author": {
     "name": "shoh13",
