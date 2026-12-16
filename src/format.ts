@@ -37,12 +37,10 @@ export function formatPeriodLabel(periodDays: PeriodDays): string {
 
 export function formatTestResult(tests: string, status: TestStatus): string {
   const normalized = tests.trim().toLowerCase()
-  const countMatch = /^(\d+)\s+(passed|failed|stale)\b/.exec(normalized)
+  const countMatch = /^(\d+)\s+(passed|failed)\b/.exec(normalized)
   if (countMatch) {
     const count = countMatch[1]
-    if (countMatch[2] === 'passed') return `${count}件合格`
-    if (countMatch[2] === 'failed') return `${count}件失敗`
-    return `${count}件古い結果`
+    return countMatch[2] === 'passed' ? `合格 ${count}件` : `失敗 ${count}件`
   }
   switch (status) {
     case 'passed':

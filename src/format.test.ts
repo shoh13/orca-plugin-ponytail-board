@@ -35,9 +35,9 @@ test('formats costs, tokens, durations, periods, and test labels in Japanese', (
   assert.equal(formatPeriodLabel(90), '直近90日')
   assert.equal(formatPeriodLabel(0), '全期間')
 
-  assert.equal(formatTestResult('12 passed', 'passed'), '12件合格')
+  assert.equal(formatTestResult('12 passed', 'passed'), '合格 12件')
   assert.equal(formatTestResult('passed', 'passed'), '合格')
-  assert.equal(formatTestResult('2 failed', 'failed'), '2件失敗')
+  assert.equal(formatTestResult('2 failed', 'failed'), '失敗 2件')
   assert.equal(formatTestResult('stale', 'stale'), '古い結果')
   assert.equal(formatTestResult('not run', 'not_run'), '未実行')
 

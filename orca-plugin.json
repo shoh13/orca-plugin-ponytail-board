@@ -29,8 +29,8 @@
     "settings": [
       {
         "key": "bandDir",
-        "title": "Ponytail Band ディレクトリ",
-        "description": "Ponytail Band の CSV ファイルを置くディレクトリを指定します。空欄にすると $XDG_CONFIG_HOME/ponytail/band（既定は ~/.config/ponytail/band）が読み込まれます。",
+        "title": "台帳ディレクトリ",
+        "description": "Ponytail Band の CSV 台帳があるディレクトリを指定します。空欄にすると $XDG_CONFIG_HOME/ponytail/band（既定は ~/.config/ponytail/band）が読み取られます。",
         "type": "string",
         "default": "",
         "placeholder": "~/.config/ponytail/band"

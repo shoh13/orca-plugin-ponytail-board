@@ -199,7 +199,7 @@ test('shows actionable directory read error and retries on demand', async () => 
   view = await mount(panel, { host })
   const callout = view.find({ type: 'Callout' })
   assert.ok(callout)
-  assert.equal(callout.props.title, '台帳ディレクトリを読み込めませんでした')
+  assert.equal(callout.props.title, '台帳ディレクトリを読み取れませんでした')
   assert.ok(view.find({ text: /bandDir/ }))
   assert.ok(view.find({ text: 'EACCES: permission denied' }))
 
@@ -228,8 +228,8 @@ test('shows actionable request error when worker call rejects and recovers on re
   view = await mount(panel, { host })
   const callout = view.find({ type: 'Callout' })
   assert.ok(callout)
-  assert.equal(callout.props.title, '台帳を読み込めませんでした')
-  assert.ok(view.find({ text: /bandDir/ }))
+  assert.equal(callout.props.title, '台帳を読み取れませんでした')
+  assert.ok(view.find({ text: /ワーカーから応答がありませんでした/ }))
   assert.ok(view.find({ text: 'worker timed out' }))
 
   await view.press({ text: '再試行' })
@@ -262,6 +262,7 @@ test('switches to all time from empty period state', async () => {
   const empty = view.find({ type: 'EmptyState' })
   assert.ok(empty)
   assert.equal(empty.props.title, '直近30日のセッションはありません')
+  assert.equal(empty.props.description, '全期間には3件のセッションがあります。')
 
   await view.press({ text: '全期間を表示' })
   assert.deepEqual(requestedPeriods, [30, 0])

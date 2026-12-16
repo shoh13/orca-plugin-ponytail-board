@@ -201,7 +201,7 @@ async function loadBoard(orca: OrcaWorkerApi, periodDays: PeriodDays): Promise<B
 
   const warning =
     skippedFiles.length > 0
-      ? `一部の CSV ファイル（${skippedFiles.join(', ')}）を読み取れなかったため、権限か bandDir 設定を確認してください。`
+      ? `読み取れなかったファイル: ${skippedFiles.join(', ')}。権限か bandDir 設定を確認してください。`
       : undefined
 
   return buildBoardSnapshot({

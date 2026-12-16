@@ -157,8 +157,7 @@ const ERROR_SNAPSHOT: BoardSnapshot = {
 
 const PARTIAL_WARNING_SNAPSHOT: BoardSnapshot = {
   ...POPULATED_SNAPSHOT,
-  warning:
-    '一部の CSV ファイル（broken.csv）を読み取れなかったため、権限か bandDir 設定を確認してください。'
+  warning: '読み取れなかったファイル: broken.csv。権限か bandDir 設定を確認してください。'
 }
 
 export default defineCheck({

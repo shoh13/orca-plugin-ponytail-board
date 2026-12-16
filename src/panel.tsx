@@ -231,10 +231,10 @@ export default function Panel() {
     return (
       <Stack gap="md">
         {header}
-        <Callout tone="danger" title="台帳を読み込めませんでした" icon="error">
+        <Callout tone="danger" title="台帳を読み取れませんでした" icon="error">
           <Stack gap="xs">
             <Text size="sm">
-              台帳データの取得に失敗したため、設定の bandDir と読み取り権限を確認して再試行してください。
+              ワーカーから応答がありませんでした。再試行しても直らないときはプラグインを再読み込みしてください。
             </Text>
             <Text size="xs" muted>
               {requestError}
@@ -264,11 +264,9 @@ export default function Panel() {
     return (
       <Stack gap="md">
         {header}
-        <Callout tone="danger" title="台帳ディレクトリを読み込めませんでした" icon="error">
+        <Callout tone="danger" title="台帳ディレクトリを読み取れませんでした" icon="error">
           <Stack gap="xs">
-            <Text size="sm">
-              CSV ディレクトリを読み取れないため、設定の bandDir と読み取り権限を確認してください。
-            </Text>
+            <Text size="sm">設定の bandDir と読み取り権限を確認してください。</Text>
             <Text size="xs" muted>
               {snapshot.error ?? 'CSV ファイルの読み取り中に不明なエラーが発生しました。'}
             </Text>
@@ -329,7 +327,7 @@ export default function Panel() {
         <EmptyState
           icon="calendar"
           title={`${formatPeriodLabel(snapshot.periodDays)}のセッションはありません`}
-          description={`選択した期間にセッションがなく、過去の履歴に${snapshot.totalSessionsAllTime}件あるため、全期間へ切り替えて確認してください。`}
+          description={`全期間には${snapshot.totalSessionsAllTime}件のセッションがあります。`}
         >
           <Button variant="outline" size="sm" onPress={() => selectPeriod('0')}>
             全期間を表示
@@ -379,10 +377,10 @@ export default function Panel() {
   }))
 
   const projectFilterOptions = [
-    { value: ALL_PROJECTS, label: `すべてのプロジェクト (${snapshot.projects.length})` },
+    { value: ALL_PROJECTS, label: `すべてのプロジェクト（${snapshot.projects.length}）` },
     ...snapshot.projects.map((p) => ({
       value: p.project,
-      label: `${p.project} (${p.sessions})`
+      label: `${p.project}（${p.sessions}）`
     }))
   ]
 
@@ -392,7 +390,7 @@ export default function Panel() {
       {statusLine}
 
       {snapshot.warning ? (
-        <Callout tone="warning" title="一部のファイルを読み込めませんでした" icon="warning">
+        <Callout tone="warning" title="一部のファイルを読み取れませんでした" icon="warning">
           <Text size="xs">{snapshot.warning}</Text>
         </Callout>
       ) : null}
@@ -447,7 +445,7 @@ export default function Panel() {
         value={activeTab}
         onChange={(value) => set(tabAtom, value === 'sessions' ? 'sessions' : 'projects')}
       >
-        <Tab value="projects" label={`プロジェクト (${snapshot.projects.length})`} icon="folder">
+        <Tab value="projects" label={`プロジェクト（${snapshot.projects.length}）`} icon="folder">
           <Stack gap="xs">
             <Table
               label="プロジェクト別内訳"
@@ -468,7 +466,7 @@ export default function Panel() {
           </Stack>
         </Tab>
 
-        <Tab value="sessions" label={`セッション (${filteredSessions.length})`} icon="activity">
+        <Tab value="sessions" label={`セッション（${filteredSessions.length}）`} icon="activity">
           <Stack gap="xs">
             {snapshot.projects.length > 1 ? (
               <Select
