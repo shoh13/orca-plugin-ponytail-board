@@ -4,6 +4,7 @@ import type {
   PeriodDays,
   ProjectBreakdown,
   SessionRow,
+  TestStatus,
   TestSummary
 } from './protocol'
 
@@ -63,7 +64,7 @@ export function parseCsv(text: string): string[][] {
   return rows
 }
 
-export function classifyTestStatus(tests: string): SessionRow['testStatus'] {
+export function classifyTestStatus(tests: string): TestStatus {
   const normalized = tests.trim().toLowerCase()
   if (/passed\b/.test(normalized)) return 'passed'
   if (/failed\b/.test(normalized)) return 'failed'
@@ -118,8 +119,8 @@ export function parseLedgerCsv(text: string): SessionRow[] {
     result.push({
       key,
       started,
-      project: at(row, 'project').trim() || 'unknown',
-      name: at(row, 'name').trim() || 'Untitled session',
+      project: at(row, 'project').trim() || '不明',
+      name: at(row, 'name').trim() || '無題のセッション',
       costUsd,
       turns,
       agentMinutes,

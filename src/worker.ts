@@ -3,10 +3,14 @@ import os from 'node:os'
 import path from 'node:path'
 import type { OrcaWorkerApi } from 'orca/worker'
 import { buildBoardSnapshot, emptySummary } from './ledger'
-import type { BoardSnapshot, PeriodDays } from './protocol'
+import {
+  DEFAULT_PERIOD_DAYS,
+  isPeriodDays,
+  type BoardSnapshot,
+  type PeriodDays
+} from './protocol'
 
 const WATCH_DEBOUNCE_MS = 250
-const VALID_PERIODS = new Set<PeriodDays>([7, 30, 90, 0])
 
 type WatcherState = {
   targetDir: string
@@ -51,10 +55,7 @@ async function resolveBandDir(orca: OrcaWorkerApi): Promise<string> {
 }
 
 function normalizePeriod(input: unknown): PeriodDays {
-  if (typeof input === 'number' && VALID_PERIODS.has(input as PeriodDays)) {
-    return input as PeriodDays
-  }
-  return 30
+  return isPeriodDays(input) ? input : DEFAULT_PERIOD_DAYS
 }
 
 function isRelevantWatchEvent(filename: string | null, watchingParent: boolean, bandBaseName: string): boolean {
@@ -170,7 +171,7 @@ async function loadBoard(orca: OrcaWorkerApi, periodDays: PeriodDays): Promise<B
       projects: [],
       recentSessions: [],
       watching,
-      error: `Failed to read ${bandDir}: ${message}`
+      error: message
     }
   }
 
@@ -199,7 +200,9 @@ async function loadBoard(orca: OrcaWorkerApi, periodDays: PeriodDays): Promise<B
   }
 
   const warning =
-    skippedFiles.length > 0 ? `Skipped unreadable CSV file(s): ${skippedFiles.join(', ')}` : undefined
+    skippedFiles.length > 0
+      ? `一部の CSV ファイル（${skippedFiles.join(', ')}）を読み取れなかったため、権限か bandDir 設定を確認してください。`
+      : undefined
 
   return buildBoardSnapshot({
     bandDir,

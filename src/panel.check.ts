@@ -155,6 +155,12 @@ const ERROR_SNAPSHOT: BoardSnapshot = {
   error: 'EACCES: permission denied, scandir ~/.config/ponytail/band'
 }
 
+const PARTIAL_WARNING_SNAPSHOT: BoardSnapshot = {
+  ...POPULATED_SNAPSHOT,
+  warning:
+    '一部の CSV ファイル（broken.csv）を読み取れなかったため、権限か bandDir 設定を確認してください。'
+}
+
 export default defineCheck({
   empty: {
     requests: {
@@ -169,6 +175,11 @@ export default defineCheck({
   noRecent: {
     requests: {
       'board.load': () => NO_RECENT_SNAPSHOT
+    }
+  },
+  partialWarning: {
+    requests: {
+      'board.load': () => PARTIAL_WARNING_SNAPSHOT
     }
   },
   error: {
